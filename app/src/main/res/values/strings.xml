@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-CN">
+    <string name="starting_level">起始等级</string>
+    <string name="level_hint">1 级最慢 · 10 级最快 · 默认 6 级</string>
+    <string name="level_controls">方向键选择 · 确认键开始 · 返回键取消</string>
+    <string name="move">移动</string>
+    <string name="soft_drop">加速下落</string>
+    <string name="rotate">旋转</string>
+    <string name="pause">已暂停</string>
+    <string name="exit">退出</string>
+    <string name="resume_hint">按确认键或播放／暂停键继续</string>
+    <string name="game_over">游戏结束</string>
+    <string name="new_game_hint">确认键重开 · 返回键回首页</string>
+    <string name="exit_question">退出本局游戏？</string>
+    <string name="exit_warning">退出后，可从 GenTV 继续本局。</string>
+    <string name="cancel">取消</string>
+    <string name="score">分数</string>
+    <string name="level">等级</string>
+    <string name="lines">消除行数</string>
+    <string name="next">下一个</string>
+    <string name="current_level">等级 %1$s</string>
+    <string name="play">开始游戏</string>
+    <string name="pause_action">暂停</string>
+    <string name="confirm_key">确认</string>
+    <string name="exit_key">返回</string>
+    <string name="home_credit">开发者：King · 2026</string>
+    <string name="best_score">最高分 %1$d</string>
+    <string name="home_title">方块游戏</string>
+    <string name="home_resume">继续游戏</string>
+    <string name="home_resume_hint">续玩或选级</string>
+    <string name="home_easy">从 1 级开始</string>
+    <string name="home_easy_hint">慢速开局</string>
+    <string name="home_expert">从 10 级开始</string>
+    <string name="home_expert_hint">最高速度</string>
+</resources>

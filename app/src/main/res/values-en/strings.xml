@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starting_level">STARTING LEVEL</string>
+    <string name="level_hint">1 slowest · 10 fastest · default 6</string>
+    <string name="level_controls">D-PAD select · OK start · Back cancel</string>
+    <string name="move">MOVE</string>
+    <string name="soft_drop">SOFT DROP</string>
+    <string name="rotate">ROTATE</string>
+    <string name="pause">PAUSED</string>
+    <string name="exit">EXIT</string>
+    <string name="resume_hint">Press OK or Play/Pause to resume</string>
+    <string name="game_over">GAME OVER</string>
+    <string name="new_game_hint">OK new game · Back to home</string>
+    <string name="exit_question">EXIT THE GAME?</string>
+    <string name="exit_warning">You can resume this game from GenTV.</string>
+    <string name="cancel">CANCEL</string>
+    <string name="score">SCORE</string>
+    <string name="level">LEVEL</string>
+    <string name="lines">LINES</string>
+    <string name="next">NEXT</string>
+    <string name="current_level">LEVEL %1$s</string>
+    <string name="play">PLAY</string>
+    <string name="pause_action">PAUSE</string>
+    <string name="confirm_key">OK</string>
+    <string name="exit_key">BACK</string>
+    <string name="home_credit">Developed by King · 2026</string>
+    <string name="best_score">BEST SCORE %1$d</string>
+    <string name="home_title">Block puzzle</string>
+    <string name="home_resume">Resume game</string>
+    <string name="home_resume_hint">Resume or pick</string>
+    <string name="home_easy">Start at level 1</string>
+    <string name="home_easy_hint">Slow start</string>
+    <string name="home_expert">Start at level 10</string>
+    <string name="home_expert_hint">Maximum speed</string>
+</resources>
