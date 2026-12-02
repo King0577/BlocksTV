@@ -10,7 +10,7 @@ BlocksTV 是一款适配 **GenTV 桌面扩展**的 Android TV 方块游戏。用
 
 ## 在 GenTV 中启用
 
-1. 在电视上安装本项目生成的 BlocksTV APK。见[构建与安装](#构建与安装)。
+1. 从 [GitHub 发布页](https://github.com/King0577/BlocksTV/releases/latest)下载 BlocksTV APK 并安装到电视。
 2. 在 GenTV 打开 **桌面内容 → Gen 扩展 → 我的扩展 → BlocksTV → 允许在桌面显示**，确认授权。
 3. 将 BlocksTV 图标放到 GenTV 桌面第一行。用遥控器聚焦图标后，按 **↑** 进入卡片区域，再选中卡片并按 **OK**。在应用图标上直接按 **OK** 会打开 BlocksTV 主菜单。
 
@@ -41,24 +41,6 @@ BlocksTV 支持遥控器、手柄和键盘。棋盘为 10×20，支持 10 个起
 在菜单中，用方向键或左摇杆选择，用 OK、Enter 或手柄 A / B / X / Y 确认。键盘也可用 WASD 控制方向，用 Esc 返回。[设备与手柄兼容性](docs/COMPATIBILITY_CHECKLIST.zh-CN.md)
 
 ![BlocksTV 中文对局画面](fastlane/metadata/android/zh-CN/images/tvScreenshots/2.png)
-
-## 构建与安装
-
-构建需要 **JDK 17** 和 **Android SDK 35**。电视需运行 **Android 6.0（API 23）或更高版本**。
-
-在 Android Studio 中打开本项目，或在项目根目录运行以下命令。
-
-```sh
-./gradlew assembleDebug
-```
-
-Windows PowerShell 下运行以下命令。
-
-```powershell
-.\gradlew.bat assembleDebug
-```
-
-将生成的 `app/build/outputs/apk/debug/app-debug.apk` 安装到电视。应用 ID 为 `com.king.blockstv`。发布 APK 需要使用发布密钥签名。
 
 ## 来源与许可证
 

@@ -10,7 +10,7 @@ BlocksTV is an Android TV falling-block game with a **GenTV desktop extension**.
 
 ## Enable in GenTV
 
-1. Install the BlocksTV APK built from this project on your TV. See [Build and install](#build-and-install).
+1. Download the BlocksTV APK from the [GitHub release page](https://github.com/King0577/BlocksTV/releases/latest) and install it on your TV.
 2. In GenTV, open **Desktop content → Gen Extensions → Installed → BlocksTV → Allow on Home**, then confirm.
 3. Place the BlocksTV icon in the first row of the GenTV home screen. Focus it with the remote and press **Up** to enter the card area. Select a card and press **OK**. Pressing **OK** on the app icon opens the BlocksTV main menu.
 
@@ -41,24 +41,6 @@ BlocksTV supports TV remotes, gamepads and keyboards. It has a 10×20 board and 
 Navigate menus with the D-pad or left stick. Confirm with OK, Enter or gamepad A / B / X / Y. Keyboard players can also use WASD for directions and Esc to go back. [Device and controller compatibility](docs/COMPATIBILITY_CHECKLIST.md)
 
 ![BlocksTV gameplay in English](fastlane/metadata/android/en-US/images/tvScreenshots/2.png)
-
-## Build and install
-
-Building requires **JDK 17** and **Android SDK 35**. The TV must run **Android 6.0 (API 23) or later**.
-
-Open the project in Android Studio or run the following command from the project root.
-
-```sh
-./gradlew assembleDebug
-```
-
-In Windows PowerShell, run the following command.
-
-```powershell
-.\gradlew.bat assembleDebug
-```
-
-Install the generated `app/build/outputs/apk/debug/app-debug.apk` on the TV. The application ID is `com.king.blockstv`. Release APKs require a release signing key.
 
 ## Credits and license
 
