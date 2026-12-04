@@ -2,11 +2,15 @@
 
 [简体中文](README.md)
 
-BlocksTV is an Android TV falling-block game with a **GenTV desktop extension**. Focus the BlocksTV icon in the first row of the GenTV home screen to resume a saved game or start at level 1 or 10. The same APK also launches as a standalone Android TV app.
+BlocksTV is a falling-block game for Android TV with Simplified Chinese and English support. Play it as a standalone app or enable the **GenTV desktop extension**. Focus the BlocksTV icon on the GenTV home screen to resume a saved game or start at level 1 or 10 directly from a card.
 
-![BlocksTV resume, level 1 and level 10 cards on the GenTV home screen](docs/screenshots/gentv-extension.png)
+The main menu pairs a dark gradient with a 3D block illustration. A bright highlight marks the focused button as you navigate the menu or level picker with a remote. During play, the board sits between the score, level and cleared-line counters on the left and the next-piece preview and controls on the right. The app icon, TV banner and GenTV cards share the same visual style.
 
-*The Simplified Chinese home screen on a DBX5S Pro running Android 11 and GenTV 3.7.23.*
+![Redesigned BlocksTV main menu with a 3D block and a highlighted Play button](docs/screenshots/v0.0.2-home.png)
+
+![Redesigned BlocksTV game with a centered board, score panel and control hints](docs/screenshots/v0.0.2-gameplay.png)
+
+*The v0.0.2 interface in Simplified Chinese, captured on a DBX5S Pro running Android 11.*
 
 ## Enable in GenTV
 
@@ -17,6 +21,10 @@ BlocksTV is an Android TV falling-block game with a **GenTV desktop extension**.
 The extension uses GenTV's **GHCP 1** protocol. GenTV displays a grid when the host supports it and a horizontal card row otherwise. [GenTV project](https://github.com/Elaine-Lynn/GenTV)
 
 ## Home screen cards
+
+![New GenTV card art for resuming a game or starting at level 1 or 10](docs/screenshots/v0.0.2-gentv-cards.png)
+
+*GenTV card artwork in v0.0.2.*
 
 | Card | What happens when you press OK |
 | --- | --- |
@@ -39,8 +47,6 @@ BlocksTV supports TV remotes, gamepads and keyboards. It has a 10×20 board and 
 | Back, TCL EXIT, or gamepad Select / R2 | Open or close the exit prompt |
 
 Navigate menus with the D-pad or left stick. Confirm with OK, Enter or gamepad A / B / X / Y. Keyboard players can also use WASD for directions and Esc to go back. [Device and controller compatibility](docs/COMPATIBILITY_CHECKLIST.md)
-
-![BlocksTV gameplay in English](fastlane/metadata/android/en-US/images/tvScreenshots/2.png)
 
 ## Credits and license
 

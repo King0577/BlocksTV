@@ -2,11 +2,15 @@
 
 [English](README.en.md)
 
-BlocksTV 是一款适配 **GenTV 桌面扩展**的 Android TV 方块游戏。用遥控器聚焦桌面第一行的 BlocksTV 图标，就能从卡片续玩上次的对局，或直接从第 1 级、第 10 级开局。同一个 APK 也支持从普通 Android TV 桌面启动。
+BlocksTV 是一款支持简体中文和英文的 Android TV 落方块游戏，可独立游玩，也可接入 **GenTV 桌面扩展**。在 GenTV 桌面用遥控器聚焦 BlocksTV 图标，即可从卡片续玩，或直接从第 1 级、第 10 级开局。
 
-![GenTV 桌面上的 BlocksTV 继续游戏、01 和 10 卡片](docs/screenshots/gentv-extension.png)
+首页采用深色渐变背景和立体方块插画，菜单和等级选择会高亮当前遥控器焦点。对局把棋盘放在中央，左侧显示分数、等级和消除行数，右侧显示下一个方块和按键提示。应用图标、电视横幅和 GenTV 卡片也采用同一套视觉风格。
 
-*实机截图，使用 DBX5S Pro（Android 11）和 GenTV 3.7.23。*
+![新版 BlocksTV 首页，显示立体方块和高亮的开始游戏按钮](docs/screenshots/v0.0.2-home.png)
+
+![新版 BlocksTV 对局，棋盘居中，左右分别显示计分和操作提示](docs/screenshots/v0.0.2-gameplay.png)
+
+*v0.0.2 界面实拍，设备为 DBX5S Pro（Android 11）。*
 
 ## 在 GenTV 中启用
 
@@ -17,6 +21,10 @@ BlocksTV 是一款适配 **GenTV 桌面扩展**的 Android TV 方块游戏。用
 扩展使用 GenTV 的 **GHCP 1** 桌面内容协议。宿主支持网格时显示为网格，否则使用横向卡片行。[GenTV 项目](https://github.com/Elaine-Lynn/GenTV/blob/main/README.zh-CN.md)
 
 ## 桌面卡片
+
+![新版 GenTV 卡片素材，依次为继续游戏、第 1 级和第 10 级](docs/screenshots/v0.0.2-gentv-cards.png)
+
+*v0.0.2 的 GenTV 卡片素材预览。*
 
 | 卡片 | 按下确认键后的行为 |
 | --- | --- |
@@ -39,8 +47,6 @@ BlocksTV 支持遥控器、手柄和键盘。棋盘为 10×20，支持 10 个起
 | 返回键、TCL 遥控器 EXIT、手柄 Select / R2 | 打开或关闭退出确认 |
 
 在菜单中，用方向键或左摇杆选择，用 OK、Enter 或手柄 A / B / X / Y 确认。键盘也可用 WASD 控制方向，用 Esc 返回。[设备与手柄兼容性](docs/COMPATIBILITY_CHECKLIST.zh-CN.md)
-
-![BlocksTV 中文对局画面](fastlane/metadata/android/zh-CN/images/tvScreenshots/2.png)
 
 ## 来源与许可证
 

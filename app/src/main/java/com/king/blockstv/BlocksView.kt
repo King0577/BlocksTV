@@ -24,10 +24,11 @@ class BlocksView(
     }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val homePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-    }
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bodyFace = Typeface.create("sans-serif", Typeface.NORMAL)
+    private val mediumFace = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    private val titleFace = Typeface.create("sans-serif", Typeface.BOLD)
 
     private val homeBitmap: Bitmap by lazy {
         BitmapFactory.decodeResource(resources, R.drawable.home_screen)
@@ -61,13 +62,38 @@ class BlocksView(
     private var gamepadR2KeyHeld = false
     private var lastTclExitTime = -1000L
 
-    private val bg = Color.rgb(5, 9, 16)
-    private val panel = Color.rgb(12, 22, 36)
-    private val panel2 = Color.rgb(17, 31, 49)
-    private val border = Color.rgb(52, 105, 155)
-    private val cyan = Color.rgb(43, 195, 255)
-    private val white = Color.rgb(235, 241, 248)
-    private val muted = Color.rgb(148, 164, 184)
+    private val backgroundColor = 0xFF101219.toInt()
+    private val panelFill = 0xB91D2130.toInt()
+    private val boardSurface = 0xFF1D2230.toInt()
+    private val wellColor = 0xFF0D1019.toInt()
+    private val gridColor = 0xFF242A3B.toInt()
+    private val dialogFill = 0xFF232735.toInt()
+    private val buttonFill = 0xC91F2432.toInt()
+    private val keyFill = 0xFF303645.toInt()
+    private val dividerColor = 0x28C1CBE7
+    private val primaryText = 0xFFF6F7FC.toInt()
+    private val secondaryText = 0xFFBBC3D6.toInt()
+    private val focusFill = 0xFFF0F3FF.toInt()
+    private val focusText = 0xFF171C2F.toInt()
+    private val frame = RectF(0f, 0f, 1280f, 720f)
+    private val cellSize = 30f
+    private val gameGrid = RectF(490f, 60f, 490f + cellSize * GameEngine.COLS,
+        60f + cellSize * GameEngine.ROWS)
+    private val boardFrame = RectF(478f, 48f, 802f, 672f)
+    private val gameBackground = RadialGradient(640f, 220f, 690f, 0xFF262B46.toInt(),
+        backgroundColor, Shader.TileMode.CLAMP)
+    private val blockInset = cellSize * 0.047f
+    private val blockRect = RectF(blockInset, blockInset, cellSize - blockInset, cellSize - blockInset)
+    private val blockRadius = cellSize * 0.18f
+    // GameEngine piece order: I, O, T, S, Z, J, L.
+    private val blockGradients = intArrayOf(
+        0xFF6CBDE6.toInt(), 0xFFE7C674.toInt(), 0xFFAE94EA.toInt(),
+        0xFF71CBB1.toInt(), 0xFFDF8795.toInt(), 0xFF828FEB.toInt(), 0xFFEAAA79.toInt()
+    ).map { color ->
+        LinearGradient(0f, 0f, cellSize * 0.30f, cellSize,
+            mix(color, Color.WHITE, 0.27f), mix(color, 0xFF243251.toInt(), 0.27f),
+            Shader.TileMode.CLAMP)
+    }
 
     private val gravityRunnable = object : Runnable {
         override fun run() {
@@ -105,19 +131,21 @@ class BlocksView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        canvas.drawColor(backgroundColor)
+        val scale = min(width / frame.width(), height / frame.height())
+        canvas.save()
+        canvas.translate((width - frame.width() * scale) / 2f, (height - frame.height() * scale) / 2f)
+        canvas.scale(scale, scale)
+        canvas.clipRect(frame)
         when (screen) {
             Screen.HOME -> drawHome(canvas)
             Screen.LEVEL_PICKER -> {
                 drawHome(canvas)
                 drawLevelPicker(canvas)
             }
-            Screen.GAME -> {
-                canvas.drawColor(bg)
-                drawBackdrop(canvas)
-                drawGame(canvas)
-            }
+            Screen.GAME -> drawGame(canvas)
         }
-        // Niente loop di redraw a 60 fps. La view viene invalidata solo quando cambia qualcosa.
+        canvas.restore()
     }
 
     override fun onDetachedFromWindow() {
@@ -126,368 +154,226 @@ class BlocksView(
         super.onDetachedFromWindow()
     }
 
-    private fun drawBackdrop(c: Canvas) {
-        paint.style = Paint.Style.STROKE
+    private fun drawHome(canvas: Canvas) {
+        canvas.drawBitmap(homeBitmap, null, frame, bitmapPaint)
+        label(canvas, "BlocksTV", 104f, 272f, 94f, maxWidth = 490f, face = titleFace)
+        button(canvas, RectF(106f, 359f, 382f, 421f), R.string.play, homeSelection == 0)
+        button(canvas, RectF(106f, 435f, 382f, 497f), R.string.exit, homeSelection == 1)
+        label(canvas, text(R.string.home_credit), 106f, 637f, 20f, secondaryText)
+    }
+
+    private fun drawLevelPicker(canvas: Canvas) {
+        dim(canvas)
+        surface(canvas, RectF(346f, 148f, 934f, 572f), 32f, dialogFill)
+        label(canvas, text(R.string.starting_level), 640f, 218f, 43f,
+            maxWidth = 500f, centered = true, face = titleFace)
+        label(canvas, text(R.string.level_hint), 640f, 268f, 22f, secondaryText,
+            maxWidth = 500f, centered = true)
+
+        for (level in 1..10) {
+            val x = 396f + (level - 1) % 5 * 100f
+            val y = 316f + (level - 1) / 5 * 80f
+            button(canvas, RectF(x, y, x + 88f, y + 66f),
+                level.toString(), selectedLevel == level)
+        }
+
+        label(canvas, text(R.string.level_controls), 640f, 520f, 20f, secondaryText,
+            maxWidth = 500f, centered = true)
+    }
+
+    private fun drawGame(canvas: Canvas) {
+        val game = engine ?: return
+        fill(canvas, frame, 0f, backgroundColor, gameBackground)
+
+        val grid = gameGrid
+        surface(canvas, boardFrame, 21f, boardSurface)
+        fill(canvas, grid, 8f, wellColor)
+
+        paint.color = gridColor
         paint.strokeWidth = 1f
-        paint.color = Color.argb(26, 80, 140, 190)
-        val step = (width / 40f).coerceAtLeast(24f)
-        var x = 0f
-        while (x < width) {
-            c.drawLine(x, 0f, x, height.toFloat(), paint)
-            x += step
+        for (column in 1 until GameEngine.COLS) {
+            val x = grid.left + column * cellSize
+            canvas.drawLine(x, grid.top, x, grid.bottom, paint)
         }
-        var y = 0f
-        while (y < height) {
-            c.drawLine(0f, y, width.toFloat(), y, paint)
-            y += step
+        for (row in 1 until GameEngine.ROWS) {
+            val y = grid.top + row * cellSize
+            canvas.drawLine(grid.left, y, grid.right, y, paint)
         }
-        paint.style = Paint.Style.FILL
+
+        for (row in 0 until GameEngine.ROWS) {
+            for (column in 0 until GameEngine.COLS) {
+                val type = game.board[row][column]
+                if (type != 0) block(canvas, grid.left + column * cellSize,
+                    grid.top + row * cellSize, cellSize, type - 1)
+            }
+        }
+        for (cell in game.cellsFor()) {
+            val row = game.current.y + cell.y
+            if (row >= 0) {
+                block(canvas, grid.left + (game.current.x + cell.x) * cellSize,
+                    grid.top + row * cellSize, cellSize, game.current.type)
+            }
+        }
+
+        drawStats(canvas, game)
+        drawGameSidebar(canvas, game)
+
+        when {
+            exitDialog -> drawExitDialog(canvas)
+            game.gameOver -> drawGameStatus(canvas, R.string.game_over,
+                text(R.string.new_game_hint), text(R.string.best_score, gameStore.bestScore))
+            paused -> drawGameStatus(canvas, R.string.pause, text(R.string.resume_hint))
+        }
     }
 
-    private fun drawHome(c: Canvas) {
-        c.drawBitmap(homeBitmap, null, Rect(0, 0, width, height), homePaint)
-        drawHomeLabel(c, resources.getString(R.string.play), 0.533f, cyan)
-        drawHomeLabel(c, resources.getString(R.string.exit), 0.703f, Color.rgb(255, 67, 198))
+    private fun drawStats(canvas: Canvas, game: GameEngine) {
+        label(canvas, "BlocksTV", 88f, 97f, 38f, face = titleFace)
+        surface(canvas, RectF(88f, 144f, 393f, 490f), 26f)
 
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.textSize = min(height * 0.029f, width * 0.018f)
-        textPaint.color = Color.rgb(190, 237, 255)
-        c.drawText(
-            resources.getString(R.string.home_credit),
-            width * 0.5f,
-            centeredBaseline(height * 0.906f, textPaint),
-            textPaint
-        )
-
-        // Evidenziamo solo il pulsante selezionato senza ridisegnare la grafica.
-        // Coordinate normalizzate sulla composizione 16:9 dell'immagine approvata.
-        val playRect = RectF(width * 0.325f, height * 0.453f, width * 0.662f, height * 0.600f)
-        val exitRect = RectF(width * 0.325f, height * 0.619f, width * 0.662f, height * 0.767f)
-        val selected = if (homeSelection == 0) playRect else exitRect
-
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (height * 0.006f).coerceAtLeast(4f)
-        paint.color = Color.WHITE
-        c.drawRoundRect(selected, height * 0.025f, height * 0.025f, paint)
-        paint.style = Paint.Style.FILL
+        val labels = intArrayOf(R.string.score, R.string.level, R.string.lines)
+        val values = intArrayOf(game.score, game.level, game.lines)
+        for (i in labels.indices) {
+            val y = 190f + i * 108f
+            label(canvas, text(labels[i]), 118f, y, 19f, secondaryText, maxWidth = 245f)
+            label(canvas, values[i].toString(), 118f, y + 44f, 44f, maxWidth = 245f,
+                face = titleFace)
+            if (i < 2) {
+                paint.color = dividerColor
+                paint.strokeWidth = 1f
+                canvas.drawLine(118f, y + 77f, 363f, y + 77f, paint)
+            }
+        }
     }
 
-    private fun drawHomeLabel(c: Canvas, label: String, centerY: Float, glow: Int) {
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.textSize = min(height * 0.063f, width * 0.045f)
-        textPaint.color = white
-        textPaint.setShadowLayer(height * 0.009f, 0f, 0f, glow)
-        c.drawText(label, width * 0.528f, centeredBaseline(height * centerY, textPaint), textPaint)
-        textPaint.clearShadowLayer()
+    private fun drawGameSidebar(canvas: Canvas, game: GameEngine) {
+        surface(canvas, RectF(887f, 54f, 1192f, 238f), 26f)
+        label(canvas, text(R.string.next), 917f, 93f, 19f, secondaryText, maxWidth = 245f)
+
+        val cells = game.cellsForType(game.nextType)
+        val size = 31f
+        val pivotX = (cells.minOf { it.x } + cells.maxOf { it.x } + 1) * size / 2f
+        val pivotY = (cells.minOf { it.y } + cells.maxOf { it.y } + 1) * size / 2f
+        for (cell in cells) {
+            block(canvas, 1039.5f - pivotX + cell.x * size, 168f - pivotY + cell.y * size,
+                size, game.nextType)
+        }
+
+        surface(canvas, RectF(887f, 258f, 1192f, 552f), 26f)
+        val keys = arrayOf("← →", "↓", "↑", text(R.string.confirm_key), text(R.string.exit_key))
+        val actions = intArrayOf(R.string.move, R.string.soft_drop, R.string.rotate,
+            R.string.pause_action, R.string.exit)
+        for (i in actions.indices) {
+            val y = 295f + i * 55f
+            fill(canvas, RectF(913f, y - 15f, 977f, y + 15f), 9f, keyFill)
+            label(canvas, keys[i], 945f, y, 17f, maxWidth = 54f, centered = true)
+            label(canvas, text(actions[i]), 995f, y, 21f, secondaryText, maxWidth = 170f)
+        }
     }
 
-    private fun drawLogo(c: Canvas, cx: Float, baselineTop: Float, size: Float) {
-        val letters = "BLOCKSTV"
-        val colors = intArrayOf(
-            Color.rgb(34, 116, 255), Color.rgb(255, 161, 28), Color.rgb(255, 62, 55),
-            Color.rgb(41, 213, 94), Color.rgb(34, 198, 245), Color.rgb(194, 62, 255)
-        )
-        textPaint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    private fun block(canvas: Canvas, x: Float, y: Float, size: Float, type: Int) {
+        canvas.save()
+        canvas.translate(x, y)
+        canvas.scale(size / cellSize, size / cellSize)
+        fill(canvas, blockRect, blockRadius, Color.WHITE, blockGradients[type])
+        outline(canvas, blockRect, blockRadius, 0x58FFFFFF, 1f)
+        canvas.restore()
+    }
+
+    private fun drawGameStatus(canvas: Canvas, title: Int, hint: String, score: String? = null) {
+        dim(canvas)
+        val halfHeight = if (score == null) 98f else 124f
+        surface(canvas, RectF(383f, 360f - halfHeight, 897f, 360f + halfHeight), 32f, dialogFill)
+        val titleY = if (score == null) 333f else 310f
+        label(canvas, text(title), 640f, titleY, 48f, maxWidth = 445f,
+            centered = true, face = titleFace)
+        if (score != null) {
+            label(canvas, score, 640f, 373f, 25f, maxWidth = 445f, centered = true)
+        }
+        label(canvas, hint, 640f, 360f + halfHeight - 53f, 22f, secondaryText,
+            maxWidth = 445f, centered = true)
+    }
+
+    private fun drawExitDialog(canvas: Canvas) {
+        dim(canvas)
+        surface(canvas, RectF(346f, 216f, 934f, 504f), 32f, dialogFill)
+        label(canvas, text(R.string.exit_question), 640f, 283f, 40f,
+            maxWidth = 495f, centered = true, face = titleFace)
+        label(canvas, text(R.string.exit_warning), 640f, 341f, 22f, secondaryText,
+            maxWidth = 495f, centered = true)
+        button(canvas, RectF(393f, 394f, 630f, 456f), R.string.cancel,
+            exitDialogSelection == 0)
+        button(canvas, RectF(650f, 394f, 887f, 456f), R.string.exit,
+            exitDialogSelection == 1)
+    }
+
+    private fun button(canvas: Canvas, rect: RectF, caption: Int, selected: Boolean) =
+        button(canvas, rect, text(caption), selected)
+
+    private fun button(canvas: Canvas, rect: RectF, caption: String, selected: Boolean) {
+        val radius = 18f
+        if (selected) {
+            canvas.save()
+            canvas.scale(1.035f, 1.055f, rect.centerX(), rect.centerY())
+            paint.setShadowLayer(19f, 0f, 4f, 0x558CA9F8)
+            fill(canvas, rect, radius, focusFill)
+            paint.clearShadowLayer()
+            outline(canvas, rect, radius, Color.WHITE, 1f)
+        } else {
+            surface(canvas, rect, radius, buttonFill)
+        }
+        label(canvas, caption, rect.centerX(), rect.centerY(), 24f,
+            if (selected) focusText else primaryText, maxWidth = rect.width() - 24f,
+            centered = true, face = mediumFace)
+        if (selected) canvas.restore()
+    }
+
+    private fun text(id: Int, vararg args: Any): String = resources.getString(id, *args)
+
+    private fun label(
+        canvas: Canvas, value: String, x: Float, y: Float, size: Float,
+        color: Int = primaryText, maxWidth: Float = Float.MAX_VALUE,
+        centered: Boolean = false, face: Typeface = bodyFace
+    ) {
+        textPaint.typeface = face
+        textPaint.textAlign = if (centered) Paint.Align.CENTER else Paint.Align.LEFT
         textPaint.textSize = size
-        textPaint.textAlign = Paint.Align.LEFT
-        val widths = FloatArray(letters.length) { textPaint.measureText(letters[it].toString()) }
-        val total = widths.sum() + size * 0.06f * (letters.length - 1)
-        var x = cx - total / 2f
-        val y = baselineTop + size
-        for (i in letters.indices) {
-            textPaint.color = Color.BLACK
-            c.drawText(letters[i].toString(), x + 4f, y + 6f, textPaint)
-            textPaint.color = colors[i % colors.size]
-            c.drawText(letters[i].toString(), x, y, textPaint)
-            x += widths[i] + size * 0.06f
-        }
+        textPaint.color = color
+        val textWidth = textPaint.measureText(value)
+        if (textWidth > maxWidth) textPaint.textSize *= maxWidth / textWidth
+        val baseline = y - (textPaint.ascent() + textPaint.descent()) / 2f
+        canvas.drawText(value, x, baseline, textPaint)
     }
 
-    private fun drawButton(c: Canvas, r: RectF, label: String, selected: Boolean) {
-        paint.color = if (selected) Color.rgb(37, 76, 111) else panel2
-        paint.style = Paint.Style.FILL
-        c.drawRoundRect(r, 16f, 16f, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = if (selected) 4f else 2f
-        paint.color = if (selected) Color.WHITE else border
-        c.drawRoundRect(r, 16f, 16f, paint)
-        paint.style = Paint.Style.FILL
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.textSize = r.height() * 0.40f
-        textPaint.color = white
-        val fm = textPaint.fontMetrics
-        val ty = r.centerY() - (fm.ascent + fm.descent) / 2f
-        c.drawText(label, r.centerX(), ty, textPaint)
+    private fun surface(canvas: Canvas, rect: RectF, radius: Float, color: Int = panelFill) {
+        fill(canvas, rect, radius, color)
+        outline(canvas, rect, radius, dividerColor, 1f)
     }
 
-    private fun drawLevelPicker(c: Canvas) {
-        drawDim(c)
-        val w = width * 0.52f
-        val h = height * 0.50f
-        val r = RectF(width / 2f - w / 2, height / 2f - h / 2, width / 2f + w / 2, height / 2f + h / 2)
-        drawPanel(c, r, 22f)
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.color = white
-        textPaint.textSize = h * 0.09f
-        c.drawText(resources.getString(R.string.starting_level), r.centerX(), r.top + h * 0.16f, textPaint)
-        textPaint.color = muted
-        textPaint.textSize = h * 0.05f
-        c.drawText(resources.getString(R.string.level_hint), r.centerX(), r.top + h * 0.25f, textPaint)
-
-        val cols = 5
-        val pad = w * 0.08f
-        val gap = w * 0.018f
-        val cellW = (w - pad * 2 - gap * 4) / cols
-        val cellH = h * 0.18f
-        val startY = r.top + h * 0.36f
-        for (i in 1..10) {
-            val row = (i - 1) / cols
-            val col = (i - 1) % cols
-            val x = r.left + pad + col * (cellW + gap)
-            val y = startY + row * (cellH + gap)
-            drawButton(c, RectF(x, y, x + cellW, y + cellH), i.toString(), selectedLevel == i)
-        }
-        textPaint.color = muted
-        textPaint.textSize = h * 0.045f
-        c.drawText(resources.getString(R.string.level_controls), r.centerX(), r.bottom - h * 0.08f, textPaint)
-    }
-
-    private fun drawGame(c: Canvas) {
-        val e = engine ?: return
-        val margin = width * 0.025f
-        val leftW = width * 0.21f
-        val rightW = width * 0.23f
-        val boardLeft = margin + leftW + width * 0.018f
-        val boardRight = width - margin - rightW - width * 0.018f
-        val boardTop = height * 0.045f
-        val boardBottom = height * 0.955f
-        val boardRect = RectF(boardLeft, boardTop, boardRight, boardBottom)
-        drawPanel(c, boardRect, 18f)
-
-        val innerPad = min(width, height) * 0.012f
-        val inner = RectF(boardRect.left + innerPad, boardRect.top + innerPad, boardRect.right - innerPad, boardRect.bottom - innerPad)
-        val cell = min(inner.width() / GameEngine.COLS, inner.height() / GameEngine.ROWS)
-        val gridW = cell * GameEngine.COLS
-        val gridH = cell * GameEngine.ROWS
-        val gx = inner.centerX() - gridW / 2
-        val gy = inner.centerY() - gridH / 2
-        val grid = RectF(gx, gy, gx + gridW, gy + gridH)
-        paint.color = Color.rgb(2, 5, 9)
-        c.drawRect(grid, paint)
-        drawGrid(c, grid, cell)
-
-        for (y in 0 until GameEngine.ROWS) {
-            for (x in 0 until GameEngine.COLS) {
-                val v = e.board[y][x]
-                if (v != 0) drawBlock(c, gx + x * cell, gy + y * cell, cell, e.colorFor(v - 1))
-            }
-        }
-
-        val p = e.current
-        for (cc in e.cellsFor()) {
-            val x = p.x + cc.x
-            val y = p.y + cc.y
-            if (y >= 0) drawBlock(c, gx + x * cell, gy + y * cell, cell, e.colorFor(p.type))
-        }
-
-        val left = RectF(margin, boardTop, margin + leftW, boardBottom)
-        drawStatPanels(c, left, e)
-        val right = RectF(width - margin - rightW, boardTop, width - margin, boardBottom)
-        drawRightPanel(c, right, e)
-
-        if (paused && !exitDialog && !e.gameOver) drawPauseOverlay(c, boardRect)
-        if (e.gameOver) drawGameOver(c, boardRect)
-        if (exitDialog) drawExitDialog(c)
-    }
-
-    private fun drawStatPanels(c: Canvas, area: RectF, e: GameEngine) {
-        val gap = area.height() * 0.018f
-        val h = (area.height() - gap * 3) / 4f
-        val labels = arrayOf(resources.getString(R.string.score), resources.getString(R.string.level), resources.getString(R.string.lines), resources.getString(R.string.next))
-        val values = arrayOf(e.score.toString(), e.level.toString().padStart(2, '0'), e.lines.toString().padStart(3, '0'), "")
-        for (i in 0..3) {
-            val r = RectF(area.left, area.top + i * (h + gap), area.right, area.top + i * (h + gap) + h)
-            drawPanel(c, r, 16f)
-            textPaint.textAlign = Paint.Align.CENTER
-            textPaint.color = white
-            textPaint.textSize = h * 0.18f
-            c.drawText(labels[i], r.centerX(), r.top + h * 0.24f, textPaint)
-            if (i < 3) {
-                textPaint.textSize = h * 0.34f
-                textPaint.color = when (i) {
-                    0 -> cyan
-                    1 -> Color.rgb(105, 235, 63)
-                    else -> Color.rgb(255, 177, 36)
-                }
-                c.drawText(values[i], r.centerX(), r.top + h * 0.68f, textPaint)
-            } else {
-                val cells = e.cellsForType(e.nextType)
-                val box = min(r.width(), r.height()) * 0.18f
-                val originX = r.centerX() - box * 2
-                val originY = r.centerY() - box * 0.2f
-                for (cc in cells) drawBlock(c, originX + cc.x * box, originY + cc.y * box, box, e.colorFor(e.nextType))
-            }
-        }
-    }
-
-    private fun drawRightPanel(c: Canvas, area: RectF, e: GameEngine) {
-        val logoH = area.height() * 0.20f
-        val logoR = RectF(area.left, area.top, area.right, area.top + logoH)
-        drawPanel(c, logoR, 16f)
-        drawLogo(c, logoR.centerX(), logoR.top + logoH * 0.18f, logoH * 0.34f)
-
-        val levelR = RectF(area.left, logoR.bottom + area.height() * 0.02f, area.right, logoR.bottom + area.height() * 0.15f)
-        drawPanel(c, levelR, 14f)
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.textSize = levelR.height() * 0.36f
-        textPaint.color = white
-        c.drawText(
-            resources.getString(R.string.current_level, e.level.toString().padStart(2, '0')),
-            levelR.centerX(),
-            levelR.centerY() - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2,
-            textPaint
-        )
-
-        val ctrl = RectF(area.left, levelR.bottom + area.height() * 0.02f, area.right, area.bottom)
-        drawPanel(c, ctrl, 16f)
-
-        val iconX = ctrl.left + ctrl.width() * 0.19f
-        val labelX = ctrl.left + ctrl.width() * 0.42f
-        val ys = floatArrayOf(0.16f, 0.34f, 0.52f, 0.70f, 0.87f)
-        val icons = arrayOf("↔", "↓", "↑")
-        val labels = arrayOf(resources.getString(R.string.move), resources.getString(R.string.soft_drop), resources.getString(R.string.rotate), resources.getString(R.string.pause_action), resources.getString(R.string.exit))
-
-        for (i in ys.indices) {
-            val yy = ctrl.top + ctrl.height() * ys[i]
-
-            when (i) {
-                3 -> drawKeycap(c, iconX, yy, ctrl, resources.getString(R.string.confirm_key))
-                4 -> drawKeycap(c, iconX, yy, ctrl, resources.getString(R.string.exit_key))
-                else -> {
-                    textPaint.textAlign = Paint.Align.CENTER
-                    textPaint.color = Color.LTGRAY
-                    textPaint.textSize = ctrl.height() * 0.072f
-                    c.drawText(icons[i], iconX, centeredBaseline(yy, textPaint), textPaint)
-                }
-            }
-
-            textPaint.textAlign = Paint.Align.LEFT
-            textPaint.color = white
-            // Fit longer translations within the controls panel.
-            // 根据控件宽度缩放较长的译文。
-            textPaint.textSize = ctrl.height() * 0.055f
-            val availableWidth = ctrl.right - labelX - ctrl.width() * 0.07f
-            val labelWidth = textPaint.measureText(labels[i])
-            if (labelWidth > availableWidth) textPaint.textSize *= availableWidth / labelWidth
-            c.drawText(labels[i], labelX, centeredBaseline(yy, textPaint), textPaint)
-        }
-    }
-
-    private fun drawKeycap(c: Canvas, cx: Float, cy: Float, ctrl: RectF, label: String) {
-        val keyW = ctrl.width() * 0.22f
-        val keyH = ctrl.height() * 0.075f
-        val r = RectF(cx - keyW / 2f, cy - keyH / 2f, cx + keyW / 2f, cy + keyH / 2f)
-        paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(18, 31, 48)
-        c.drawRoundRect(r, keyH * 0.20f, keyH * 0.20f, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2f
-        paint.color = Color.LTGRAY
-        c.drawRoundRect(r, keyH * 0.20f, keyH * 0.20f, paint)
-        paint.style = Paint.Style.FILL
-
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.color = Color.LTGRAY
-        textPaint.textSize = keyH * 0.43f
-        c.drawText(label, cx, centeredBaseline(cy, textPaint), textPaint)
-    }
-
-    private fun centeredBaseline(centerY: Float, p: Paint): Float {
-        val fm = p.fontMetrics
-        return centerY - (fm.ascent + fm.descent) / 2f
-    }
-
-    private fun drawGrid(c: Canvas, r: RectF, cell: Float) {
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1f
-        paint.color = Color.rgb(29, 40, 52)
-        for (x in 0..GameEngine.COLS) c.drawLine(r.left + x * cell, r.top, r.left + x * cell, r.bottom, paint)
-        for (y in 0..GameEngine.ROWS) c.drawLine(r.left, r.top + y * cell, r.right, r.top + y * cell, paint)
-        paint.style = Paint.Style.FILL
-    }
-
-    private fun drawBlock(c: Canvas, x: Float, y: Float, size: Float, color: Int) {
-        val pad = maxOf(1.2f, size * 0.045f)
-        val r = RectF(x + pad, y + pad, x + size - pad, y + size - pad)
+    private fun fill(canvas: Canvas, rect: RectF, radius: Float, color: Int, shader: Shader? = null) {
         paint.color = color
-        paint.style = Paint.Style.FILL
-        c.drawRoundRect(r, size * .08f, size * .08f, paint)
-        paint.color = lighten(color, 1.35f)
-        c.drawRect(r.left + size * .08f, r.top + size * .08f, r.right - size * .08f, r.top + size * .18f, paint)
-        paint.color = darken(color, .63f)
-        c.drawRect(r.left + size * .08f, r.bottom - size * .16f, r.right - size * .08f, r.bottom - size * .08f, paint)
+        paint.shader = shader
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        paint.shader = null
     }
 
-    private fun drawPauseOverlay(c: Canvas, board: RectF) {
-        paint.color = Color.argb(188, 0, 0, 0)
-        c.drawRoundRect(board, 18f, 18f, paint)
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.color = white
-        textPaint.textSize = height * .075f
-        c.drawText(resources.getString(R.string.pause), board.centerX(), board.centerY(), textPaint)
-        textPaint.color = muted
-        textPaint.textSize = height * .028f
-        c.drawText(resources.getString(R.string.resume_hint), board.centerX(), board.centerY() + height * .07f, textPaint)
-    }
-
-    private fun drawGameOver(c: Canvas, board: RectF) {
-        paint.color = Color.argb(205, 0, 0, 0)
-        c.drawRoundRect(board, 18f, 18f, paint)
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.color = Color.rgb(255, 78, 78)
-        textPaint.textSize = height * .065f
-        c.drawText(resources.getString(R.string.game_over), board.centerX(), board.centerY() - height * .02f, textPaint)
-        textPaint.color = white
-        textPaint.textSize = height * .026f
-        c.drawText(resources.getString(R.string.best_score, gameStore.bestScore), board.centerX(), board.centerY() + height * .042f, textPaint)
-        c.drawText(resources.getString(R.string.new_game_hint), board.centerX(), board.centerY() + height * .09f, textPaint)
-    }
-
-    private fun drawExitDialog(c: Canvas) {
-        drawDim(c)
-        val w = width * .46f
-        val h = height * .34f
-        val r = RectF(width / 2f - w / 2, height / 2f - h / 2, width / 2f + w / 2, height / 2f + h / 2)
-        drawPanel(c, r, 20f)
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.color = white
-        textPaint.textSize = h * .16f
-        c.drawText(resources.getString(R.string.exit_question), r.centerX(), r.top + h * .28f, textPaint)
-        textPaint.color = muted
-        textPaint.textSize = h * .075f
-        c.drawText(resources.getString(R.string.exit_warning), r.centerX(), r.top + h * .47f, textPaint)
-        val gap = w * .05f
-        val bw = (w - gap * 3) / 2
-        val y = r.top + h * .63f
-        val bh = h * .22f
-        drawButton(c, RectF(r.left + gap, y, r.left + gap + bw, y + bh), resources.getString(R.string.cancel), exitDialogSelection == 0)
-        drawButton(c, RectF(r.left + gap * 2 + bw, y, r.left + gap * 2 + bw * 2, y + bh), resources.getString(R.string.exit), exitDialogSelection == 1)
-    }
-
-    private fun drawPanel(c: Canvas, r: RectF, radius: Float) {
-        paint.style = Paint.Style.FILL
-        paint.color = panel
-        c.drawRoundRect(r, radius, radius, paint)
+    private fun outline(canvas: Canvas, rect: RectF, radius: Float, color: Int, thickness: Float) {
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2.2f
-        paint.color = border
-        c.drawRoundRect(r, radius, radius, paint)
+        paint.strokeWidth = thickness
+        paint.color = color
+        canvas.drawRoundRect(rect, radius, radius, paint)
         paint.style = Paint.Style.FILL
     }
 
-    private fun drawDim(c: Canvas) {
-        paint.color = Color.argb(180, 0, 0, 0)
-        c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    private fun dim(canvas: Canvas) {
+        fill(canvas, frame, 0f, 0xBD080A12.toInt())
+    }
+
+    private fun mix(color: Int, target: Int, amount: Float): Int {
+        return Color.rgb(
+            (Color.red(color) + (Color.red(target) - Color.red(color)) * amount).toInt(),
+            (Color.green(color) + (Color.green(target) - Color.green(color)) * amount).toInt(),
+            (Color.blue(color) + (Color.blue(target) - Color.blue(color)) * amount).toInt()
+        )
     }
 
     fun handleKeyDown(inputCode: Int, event: KeyEvent): Boolean {
@@ -934,16 +820,4 @@ class BlocksView(
 
     private fun isExitKey(code: Int): Boolean =
         code == TCL_EXIT_KEYCODE || code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_SELECT
-
-    private fun lighten(color: Int, f: Float): Int = Color.rgb(
-        (Color.red(color) * f).toInt().coerceAtMost(255),
-        (Color.green(color) * f).toInt().coerceAtMost(255),
-        (Color.blue(color) * f).toInt().coerceAtMost(255)
-    )
-
-    private fun darken(color: Int, f: Float): Int = Color.rgb(
-        (Color.red(color) * f).toInt(),
-        (Color.green(color) * f).toInt(),
-        (Color.blue(color) * f).toInt()
-    )
 }

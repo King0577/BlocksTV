@@ -52,16 +52,6 @@ class GameEngine(private val startLevel: Int) {
     var gameOver = false
         private set
 
-    private val colors = intArrayOf(
-        0xFF22C7F2.toInt(), // I cyan
-        0xFFFFD52A.toInt(), // O yellow
-        0xFFB43CFF.toInt(), // T purple
-        0xFF42D84C.toInt(), // S green
-        0xFFFF3D45.toInt(), // Z red
-        0xFF3368FF.toInt(), // J blue
-        0xFFFF941E.toInt()  // L orange
-    )
-
     // Ogni rotazione è una lista x,y nel box 4x4.
     private val shapes: Array<Array<Array<Cell>>> = arrayOf(
         arrayOf(
@@ -113,7 +103,6 @@ class GameEngine(private val startLevel: Int) {
     var nextType = Random.nextInt(7)
         private set
 
-    fun colorFor(type: Int): Int = colors[type.coerceIn(0, colors.lastIndex)]
     fun cellsFor(piece: Piece = current): Array<Cell> = shapes[piece.type][piece.rotation and 3]
     fun cellsForType(type: Int, rotation: Int = 0): Array<Cell> = shapes[type][rotation and 3]
 
